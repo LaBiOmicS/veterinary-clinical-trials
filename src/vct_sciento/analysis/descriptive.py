@@ -165,14 +165,14 @@ def institutions(ds: Dataset, ctx: dict[str, Any]) -> dict[str, Any]:
     n_inst = lambda c: len({s["inst_id"] for s in ds.site_inst.get(c, []) if s["inst_id"]})
     return {
         "lead_ranking": [{"inst_id": k, "name": info[k]["name"], "type": info[k]["type"], "state": info[k]["state"],
-                          "curated": info[k]["curated"] == "true", "studies": v, "share": S.r4(v / n)}
+                          "ror": ds.ror.get(k, ""), "curated": info[k]["curated"] == "true", "studies": v, "share": S.r4(v / n)}
                          for k, v in sorted(lead.items(), key=lambda x: (-x[1], x[0]))[:20]],
         "lead_type": compare(ds, lambda c: [ds.lead[c]["type"] or "unresolved"] if c in ds.lead else ["unresolved"]),
         "lead_concentration": {"topic": S.concentration(list(lead.values())),
                                "baseline": {k: v for k, v in S.concentration(list(base_lead.values())).items()
                                             if k != "lorenz"}},
         "site_ranking": [{"inst_id": k, "name": site_info[k]["name"], "type": site_info[k]["type"],
-                          "network": site_info[k]["network"], "studies": v, "share": S.r4(v / n)}
+                          "network": site_info[k]["network"], "ror": ds.ror.get(k, ""), "studies": v, "share": S.r4(v / n)}
                          for k, v in sorted(site_count.items(), key=lambda x: (-x[1], x[0]))[:20]],
         "multicenter": compare(ds, lambda c: ["2+ institutions" if n_inst(c) >= 2 else "1 or none"]),
         "institutions_per_study": numeric(ds, lambda c: float(n_inst(c))),
@@ -226,7 +226,7 @@ def transparency(ds: Dataset, ctx: dict[str, Any]) -> dict[str, Any]:
         "results_posted_among_completed": compare(ds, lambda c: ["yes" if results(c) else "no"], among=completed),
         "results_by_period": by_period(ds, ctx["periods"], results),
         "enrollment_finished": compare(ds, flag(ds, "enrollment_finished")),
-        "note": "Publication linkage (OpenAlex/PubMed) comes in phase 8.",
+        "note": "Publications are not tracked: transparency is measured by results posted in the registry only.",
     }
 
 

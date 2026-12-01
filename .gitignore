@@ -10,3 +10,6 @@ dist/
 
 # Registry snapshots (raw pages hold contact data)
 /data/
+
+# Local Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: System libraries for the PDF report (WeasyPrint)
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
+      - name: Lint
+        run: uvx ruff check src tests
+      - name: Tests (offline)
+        run: uv run --extra sciento pytest -q
+      - name: Validate plugin manifests
+        run: python -c "import json; [json.load(open(f)) for f in ('plugin.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.mcp.json', 'mcp_config.json')]"
+
+  windows:
+    # No Pango on Windows: the PDF must come from the ReportLab fallback
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Tests (offline)
+        run: uv run --extra sciento pytest -q

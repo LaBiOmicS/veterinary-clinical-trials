@@ -36,8 +36,9 @@ studies migrated from the old AVMA database all start with VCT16).
 2. **Combine both for recall.** Full-text `query` finds studies whose text mentions a term; a `subfield`
    label finds studies the registrant categorised. When counting a disease, report which one you used.
 3. **Status vocabulary** is only `RECRUITING`, `COMPLETED`, `COMPLETED_WITH_RESULTS`, `SUSPENDED`, `PENDING`.
-   There are no phases, enrollment counts, start/completion dates or "active, not recruiting".
-   Do not invent them. Many old studies stayed `COMPLETED` without ever posting results.
+   There are no phases, enrollment counts, actual completion dates or "active, not recruiting". Records do
+   carry the planned start and end dates declared by the registrant (`dates.start`, `dates.end`); say they
+   are planned dates. Do not invent the rest. Many old studies stayed `COMPLETED` without ever posting results.
 4. **Results are rare.** `hasResults` is true only for `COMPLETED_WITH_RESULTS`, and even then the results
    text can be empty. When `resultsPosted` is false, say so and point to the study links / literature search
    (title or investigator on PubMed) instead of summarising outcomes as if they were findings.
@@ -65,3 +66,6 @@ information, not veterinary advice.
 Use `vct_get_study_count` with `groupBy` for landscapes (e.g. recruiting oncology by species,
 intervention types for osteoarthritis), and state the denominator and the date of the query. The registry
 is voluntary: counts describe registered studies, not all veterinary trials.
+
+For a full scientometric study of a topic (selection, screening, analyses compared with the rest of the
+registry, report in PT/EN/ES), follow the `vct-topic-screening` skill: the plugin computes every number.

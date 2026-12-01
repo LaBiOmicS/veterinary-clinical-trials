@@ -1,9 +1,10 @@
 """Renderers of the report model: self-contained HTML (inline SVG figures), PDF (WeasyPrint from the same HTML,
-print layout) and DOCX (python-docx, PNG figures at 300 dpi)."""
+print layout; ReportLab when WeasyPrint's system libraries are missing, e.g. on Windows) and DOCX (python-docx, PNG figures at 300 dpi)."""
 
 from __future__ import annotations
 
 import html
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -128,9 +129,256 @@ def to_html(doc: Doc, *, for_pdf: bool = False) -> str:
 
 
 def to_pdf(doc: Doc, out: Path) -> Path:
+    """PDF with WeasyPrint (needs Pango, usually absent on Windows)."""
     from weasyprint import HTML
 
     HTML(string=to_html(doc, for_pdf=True), base_url=str(out.parent)).write_pdf(out)
+    return out
+
+
+def make_pdf(doc: Doc, out: Path) -> tuple[Path, str, str]:
+    """PDF with the best engine available: WeasyPrint, else ReportLab (pure Python, works on Windows).
+    VCT_PDF_ENGINE=reportlab|weasyprint forces one. Returns (path, engine, why the fallback was used)."""
+    engine = os.environ.get("VCT_PDF_ENGINE", "").strip().lower()
+    why = ""
+    if engine != "reportlab":
+        try:
+            return to_pdf(doc, out), "weasyprint", ""
+        except (ImportError, OSError) as exc:
+            if engine == "weasyprint":
+                raise
+            why = f"{type(exc).__name__}: {str(exc).splitlines()[0][:160]}" if str(exc) else type(exc).__name__
+    return to_pdf_reportlab(doc, out), "reportlab", why
+
+
+# --------------------------------------------------------------------------- PDF (ReportLab)
+def _rl_fonts() -> tuple[str, str]:
+    """DejaVu Sans from matplotlib's data (same font on every OS, covers κ, ≥, ×, accents)."""
+    from reportlab.lib.fonts import addMapping
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    if "VctSans" in pdfmetrics.getRegisteredFontNames():
+        return "VctSans", "VctSans-Bold"
+    try:
+        import matplotlib
+
+        ttf = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+        faces = {"VctSans": "DejaVuSans.ttf", "VctSans-Bold": "DejaVuSans-Bold.ttf",
+                 "VctSans-Italic": "DejaVuSans-Oblique.ttf", "VctSans-BoldItalic": "DejaVuSans-BoldOblique.ttf"}
+        for name, file in faces.items():
+            pdfmetrics.registerFont(TTFont(name, str(ttf / file)))
+        addMapping("VctSans", 0, 0, "VctSans")
+        addMapping("VctSans", 1, 0, "VctSans-Bold")
+        addMapping("VctSans", 0, 1, "VctSans-Italic")
+        addMapping("VctSans", 1, 1, "VctSans-BoldItalic")
+        return "VctSans", "VctSans-Bold"
+    except Exception:  # noqa: BLE001 - fall back to the built-in font (Latin-1 only)
+        return "Helvetica", "Helvetica-Bold"
+
+
+def _x(s: Any) -> str:
+    return html.escape("" if s is None else str(s), quote=True)
+
+
+def to_pdf_reportlab(doc: Doc, out: Path) -> Path:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas as rl_canvas
+    from reportlab.platypus import (
+        Image,
+        KeepTogether,
+        ListFlowable,
+        ListItem,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    font, bold = _rl_fonts()
+    lang, m = doc.lang, doc.meta
+    text, text2, rule, band = (colors.HexColor(c) for c in ("#191919", "#5c5c5c", "#d9d9d9", "#f4f6f9"))
+    base = ParagraphStyle("base", fontName=font, fontSize=9.5, leading=13.5, textColor=text, spaceAfter=5)
+    st = {
+        "title": ParagraphStyle("title", base, fontName=bold, fontSize=18, leading=22, spaceAfter=4),
+        "sub": ParagraphStyle("sub", base, fontSize=11.5, leading=15, textColor=text2, spaceAfter=3),
+        "gen": ParagraphStyle("gen", base, fontSize=7.5, leading=10, textColor=text2, spaceAfter=8),
+        "h1": ParagraphStyle("h1", base, fontName=bold, fontSize=13.5, leading=17, spaceBefore=14, spaceAfter=6),
+        "h2": ParagraphStyle("h2", base, fontName=bold, fontSize=11, leading=14, spaceBefore=10, spaceAfter=4),
+        "p": base,
+        "note": ParagraphStyle("note", base, fontSize=8.2, leading=11, textColor=text2),
+        "li": ParagraphStyle("li", base, spaceAfter=2),
+        "cap": ParagraphStyle("cap", base, fontSize=8.5, leading=11.5, spaceBefore=3, spaceAfter=4),
+        "tnote": ParagraphStyle("tnote", base, fontSize=7.4, leading=9.5, textColor=text2, spaceAfter=8),
+        "th": ParagraphStyle("th", base, fontName=bold, fontSize=7.2, leading=9, spaceAfter=0),
+        "td": ParagraphStyle("td", base, fontSize=7.2, leading=9, spaceAfter=0),
+        "toc": ParagraphStyle("toc", base, fontSize=8.8, leading=12, spaceAfter=0),
+    }
+    st["tdn"] = ParagraphStyle("tdn", st["td"], alignment=TA_RIGHT)
+    page_w, page_h = A4
+    margin_x, margin_y = 16 * mm, 18 * mm
+    frame_w = page_w - 2 * margin_x
+
+    class Heading(Paragraph):
+        def __init__(self, txt: str, style: ParagraphStyle, key: str, level: int) -> None:
+            super().__init__(f'<a name="{key}"/>{_x(txt)}', style)
+            self.key, self.level, self.plain = key, level, txt
+
+        def draw(self) -> None:
+            super().draw()
+            self.canv.bookmarkPage(self.key)
+            self.canv.addOutlineEntry(self.plain, self.key, level=self.level, closed=self.level > 0)
+
+    def cell(v: Any, numeric: bool, header: bool = False) -> Paragraph:
+        if isinstance(v, dict):
+            inner = f'<link href="{_x(v["href"])}" color="#1b64be">{_x(v["text"])}</link>'
+        else:
+            inner = _x(v)
+        return Paragraph(inner, st["th"] if header else st["tdn"] if numeric else st["td"])
+
+    def col_widths(cols: list[str], rows: list[list[Any]]) -> list[float]:
+        def ln(v: Any) -> int:
+            s = str(v["text"]) if isinstance(v, dict) else "" if v is None else str(v)
+            return max((len(w) for w in s.split()), default=1), len(s)
+
+        weights = []
+        for j, c in enumerate(cols):
+            sizes = [ln(r[j]) for r in rows[:300]]
+            longest = max([ln(c)[1]] + [n for _, n in sizes])
+            # the header is bold (wider glyphs): count its words 15% longer
+            word = max([round(ln(c)[0] * 1.15)] + [w for w, _ in sizes])
+            weights.append((max(min(longest, 60), 4), max(min(word, 24), 3)))
+        total = sum(w for w, _ in weights)
+        widths = [frame_w * w / total for w, _ in weights]
+        # columns never narrower than their longest word (approx. 4.7 pt per char at 7.2 pt, digits included)
+        mins = [min(lw * 4.7 + 10, frame_w / len(cols) * 1.6) for _, lw in weights]
+        for _ in range(3):
+            short = [i for i, w in enumerate(widths) if w < mins[i]]
+            if not short:
+                break
+            extra = sum(mins[i] - widths[i] for i in short)
+            for i in short:
+                widths[i] = mins[i]
+            rest = [i for i in range(len(widths)) if i not in short]
+            pool = sum(widths[i] for i in rest) or 1
+            for i in rest:
+                widths[i] -= extra * widths[i] / pool
+        return widths
+
+    def table(cols: list[str], rows: list[list[Any]]) -> Table:
+        data = [[cell(c, False, True) for c in cols]] + [[cell(v, _is_num(v)) for v in r] for r in rows]
+        t = Table(data, colWidths=col_widths(cols, rows), repeatRows=1, hAlign="LEFT")
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), band),
+            ("LINEBELOW", (0, 0), (-1, -1), 0.4, rule),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ]))
+        return t
+
+    def caption(label: str, txt: str) -> Paragraph:
+        return Paragraph(f"<b>{_x(label)}.</b> {_x(txt)}", st["cap"])
+
+    title = m.get("title") or L.ui(lang, "title")
+    subtitle = m.get("subtitle") or L.ui(lang, "subtitle", topic=m.get("topic", ""))
+    gen = m.get("gen") or L.ui(lang, "generated", date=m.get("created", ""), version=m.get("version", ""),
+                                snapshot=m.get("snapshot"), n=L.num(m.get("N"), lang, 0), sha=m.get("sha") or "—")
+    story: list[Any] = [Paragraph(_x(title), st["title"]), Paragraph(_x(subtitle), st["sub"]),
+                        Paragraph(_x(gen), st["gen"])]
+    toc = [b for b in doc.blocks if b["type"] == "h" and b["level"] == 1]
+    if toc:
+        items = [Paragraph(f'{i}. <a href="#{b["id"]}" color="#1b64be">{_x(b["text"])}</a>', st["toc"])
+                 for i, b in enumerate(toc, 1)]
+        half = (len(items) + 1) // 2
+        grid = [[items[i], items[i + half] if i + half < len(items) else ""] for i in range(half)]
+        box = Table([[Paragraph(f"<b>{_x(L.ui(lang, 'toc'))}</b>", st["toc"]), ""]] + grid,
+                    colWidths=[frame_w / 2] * 2, hAlign="LEFT")
+        box.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), band), ("SPAN", (0, 0), (1, 0)),
+                                 ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 1.5),
+                                 ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
+        story += [box, Spacer(1, 6)]
+
+    pending_heading: list[Any] = []  # keep a heading with the block that follows it
+    for b in doc.blocks:
+        t = b["type"]
+        flow: list[Any] = []
+        if t == "h":
+            lvl = 0 if b["level"] == 1 else 1
+            if lvl == 0:
+                hd = Heading(b["text"], st["h1"], b["id"], 0)
+                rule_t = Table([[""]], colWidths=[frame_w], rowHeights=[1])
+                rule_t.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, -1), 0.6, rule)]))
+                pending_heading += [hd, rule_t]
+            else:
+                pending_heading.append(Heading(b["text"], st["h2"], b["id"], 1))
+            continue
+        if t == "p":
+            flow = [Paragraph(_x(b["text"]), st["note"] if b.get("class") == "note" else st["p"])]
+        elif t == "ul":
+            flow = [ListFlowable([ListItem(Paragraph(_x(x), st["li"]), leftIndent=12, value="•")
+                                  for x in b["items"]], bulletType="bullet", start="•", leftIndent=12,
+                                 bulletFontName=font, bulletFontSize=8)]
+        elif t == "table":
+            tab = table(b["cols"], b["rows"])
+            cap = caption(b["label"], b["caption"])
+            flow = [KeepTogether([cap, tab])] if len(b["rows"]) <= 25 else [cap, tab]
+            if b.get("note"):
+                flow.append(Paragraph(_x(b["note"]), st["tnote"]))
+            else:
+                flow.append(Spacer(1, 6))
+        elif t == "figure":
+            png = b.get("png")
+            if png and Path(png).exists():
+                iw, ih = ImageReader(png).getSize()
+                w = frame_w
+                h = w * ih / iw
+                max_h = page_h - 2 * margin_y - 60
+                if h > max_h:
+                    w, h = w * max_h / h, max_h
+                flow = [KeepTogether([Image(png, width=w, height=h), caption(b["label"], b["caption"])]),
+                        Spacer(1, 6)]
+            else:
+                flow = [caption(b["label"], b["caption"])]
+        if pending_heading and flow:
+            story.append(KeepTogether(pending_heading + flow[:1]))
+            story += flow[1:]
+            pending_heading = []
+        else:
+            story += flow
+    story += pending_heading
+
+    class NumberedCanvas(rl_canvas.Canvas):
+        """Page "n / total" in the footer (two-pass, like CSS counter(pages))."""
+
+        def __init__(self, *a: Any, **k: Any) -> None:
+            super().__init__(*a, **k)
+            self._pages: list[dict[str, Any]] = []
+
+        def showPage(self) -> None:
+            self._pages.append(dict(self.__dict__))
+            self._startPage()
+
+        def save(self) -> None:
+            total = len(self._pages)
+            for state in self._pages:
+                self.__dict__.update(state)
+                self.setFont(font, 7.5)
+                self.setFillColor(text2)
+                self.drawRightString(page_w - margin_x, margin_y / 2, f"{self._pageNumber} / {total}")
+                super().showPage()
+            super().save()
+
+    pdf = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=margin_x, rightMargin=margin_x, topMargin=margin_y,
+                            bottomMargin=margin_y, title=f"{title} — {m.get('topic', '')}",
+                            author="veterinary-clinical-trials", subject=subtitle)
+    pdf.build(story, canvasmaker=NumberedCanvas)
     return out
 
 

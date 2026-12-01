@@ -175,6 +175,19 @@ def cmd_monitor(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_enrich(args: argparse.Namespace) -> int:
+    """Phase 8: ROR identifiers for the normalized institutions."""
+    from .enrich import ror
+
+    root = _root(args)
+    sdir = selmod.resolve_snapshot(args.snapshot, root)
+    norm = normmod.output_dir(sdir, root)
+    if not norm.exists():
+        normmod.run(sdir, root)
+    res = ror.run(norm, root, offline=args.offline)
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    return 0
+
 def _progress(done: int, total: int) -> None:
     if done % 50 == 0 or done == total:
         print(f"  {done}/{total}", file=sys.stderr)
@@ -236,6 +249,13 @@ def main(argv: list[str] | None = None) -> int:
     mo.add_argument("--quiet", action="store_true")
     mo.add_argument("--data-dir")
     mo.set_defaults(func=cmd_monitor)
+
+    en = sub.add_parser("enrich", help="identificadores ROR das instituições normalizadas (fase 8)")
+    en.add_argument("action", choices=["ror"])
+    en.add_argument("--snapshot", default="latest")
+    en.add_argument("--offline", action="store_true", help="usar só o cache local")
+    en.add_argument("--data-dir")
+    en.set_defaults(func=cmd_enrich)
 
     t = sub.add_parser("topic", help="especificação do tema")
     tsub = t.add_subparsers(dest="topic_cmd", required=True)

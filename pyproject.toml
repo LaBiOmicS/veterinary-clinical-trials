@@ -5,14 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "veterinary-clinical-trials"
 version = "0.1.0"
-description = "MCP server and plugin (Claude Code and Antigravity) for the AVMA Veterinary Clinical Trials Registry (veterinaryclinicaltrials.org)"
+description = "MCP server and plugin (Claude Code and Antigravity) for the AVMA Veterinary Clinical Trials Registry (veterinaryclinicaltrials.org), with scientometrics of research topics"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
     { name = "Prof. Dr. Fabiano Bezerra Menegidio", email = "fabianomenegidio@umc.br" }
 ]
-keywords = ["mcp", "veterinary", "clinical-trials", "avma", "claude-code", "antigravity"]
+keywords = ["mcp", "veterinary", "clinical-trials", "avma", "claude-code", "antigravity", "scientometrics", "bibliometrics"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -39,10 +39,13 @@ sciento = [
     "matplotlib>=3.8",
     "python-docx>=1.1",
     "weasyprint>=62",
+    "reportlab>=4.0",  # PDF fallback without Pango (Windows)
 ]
 
 [project.urls]
-Homepage = "https://github.com/LaBiOmicS/veterinary-clinical-trials"
+Homepage = "https://labiomics.github.io/veterinary-clinical-trials/"
+Documentation = "https://labiomics.github.io/veterinary-clinical-trials/"
+Changelog = "https://github.com/LaBiOmicS/veterinary-clinical-trials/blob/main/CHANGELOG.md"
 Repository = "https://github.com/LaBiOmicS/veterinary-clinical-trials.git"
 Issues = "https://github.com/LaBiOmicS/veterinary-clinical-trials/issues"
 

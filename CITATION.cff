@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "veterinary-clinical-trials: the AVMA Veterinary Clinical Trials Registry for AI agents, with scientometrics of research topics"
+authors:
+  - name: "LaBiOmicS – Laboratory of Bioinformatics and Omics Sciences, University of Mogi das Cruzes"
+    city: "Mogi das Cruzes"
+    country: BR
+version: "0.1.0"
+date-released: "2026-12-01"
+license: MIT
+url: "https://labiomics.github.io/veterinary-clinical-trials/"
+repository-code: "https://github.com/LaBiOmicS/veterinary-clinical-trials"
+keywords:
+  - veterinary clinical trials
+  - AVMA
+  - scientometrics
+  - bibliometrics
+  - MCP

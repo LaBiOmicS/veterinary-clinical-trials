@@ -1,10 +1,13 @@
 {
   "name": "veterinary-clinical-trials",
   "version": "0.1.0",
-  "description": "Search the AVMA Veterinary Clinical Trials Registry (veterinaryclinicaltrials.org): veterinary studies in dogs, cats, horses and exotics by condition, species, field, status and location; full protocol records, posted results and patient-to-study matching for pet owners and veterinarians.",
-  "author": {"name": "Prof. Dr. Fabiano Bezerra Menegidio (LaBiOmicS / UMC)", "email": "fabianomenegidio@umc.br"},
-  "homepage": "https://github.com/LaBiOmicS/veterinary-clinical-trials",
+  "description": "The AVMA Veterinary Clinical Trials Registry (veterinaryclinicaltrials.org) for AI agents: search, full study records, posted results and patient-to-study matching for dogs, cats, horses and exotics; and scientometrics of a research topic: dated registry snapshots, topic selection with criteria-based screening (rule, agent, human), normalization of institutions (ROR), funders, outcomes and terms, descriptive analyses compared with the rest of the registry (effect sizes with 95% CI), VOSviewer-style networks and thematic maps, reports in HTML, DOCX and PDF (PT/EN/ES) and monitoring of registry changes. Every number is computed by tested code.",
+  "author": {
+    "name": "Prof. Dr. Fabiano Bezerra Menegidio (LaBiOmicS / UMC)",
+    "email": "fabianomenegidio@umc.br"
+  },
+  "homepage": "https://labiomics.github.io/veterinary-clinical-trials/",
   "repository": "https://github.com/LaBiOmicS/veterinary-clinical-trials",
   "license": "MIT",
-  "keywords": ["veterinary", "clinical-trials", "avma", "mcp", "oncology", "one-health"]
+  "keywords": ["veterinary", "clinical-trials", "avma", "mcp", "scientometrics", "bibliometrics", "vosviewer", "one-health"]
 }

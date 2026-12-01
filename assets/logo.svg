@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1938"/>
+      <stop offset="55%" stop-color="#071026"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="goldRim" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="padGrad" x1="180" y1="150" x2="330" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#E7E5E4"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="300" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="250" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Emblem (same frame as the other LaBiOmicS plugins) -->
+  <rect x="64" y="64" width="384" height="384" rx="84" fill="#061024" stroke="url(#goldRim)" stroke-width="12"/>
+  <rect x="76" y="76" width="360" height="360" rx="74" fill="url(#bgGrad)" stroke="#38BDF8" stroke-width="4" stroke-opacity="0.75"/>
+  <circle cx="256" cy="250" r="170" fill="url(#glow)"/>
+
+  <!-- Collaboration network behind the paw (scientometrics) -->
+  <g stroke="#38BDF8" stroke-width="3" stroke-opacity="0.55" stroke-linecap="round">
+    <line x1="132" y1="160" x2="196" y2="150"/>
+    <line x1="132" y1="160" x2="150" y2="236"/>
+    <line x1="196" y1="150" x2="230" y2="118"/>
+    <line x1="230" y1="118" x2="290" y2="122"/>
+    <line x1="290" y1="122" x2="318" y2="150"/>
+    <line x1="318" y1="150" x2="382" y2="164"/>
+    <line x1="382" y1="164" x2="364" y2="236"/>
+    <line x1="150" y1="236" x2="364" y2="236" stroke-opacity="0.25" stroke-dasharray="6 8"/>
+  </g>
+  <g>
+    <circle cx="132" cy="160" r="8" fill="#67E8F9"/>
+    <circle cx="150" cy="236" r="6" fill="#FDE68A"/>
+    <circle cx="230" cy="118" r="7" fill="#FDE68A"/>
+    <circle cx="290" cy="122" r="6" fill="#67E8F9"/>
+    <circle cx="382" cy="164" r="8" fill="#FDE68A"/>
+    <circle cx="364" cy="236" r="6" fill="#67E8F9"/>
+  </g>
+
+  <!-- Paw print: four toe pads and the main pad -->
+  <g fill="url(#padGrad)" stroke="#0F172A" stroke-width="6">
+    <ellipse cx="186" cy="182" rx="26" ry="34" transform="rotate(-20 186 182)"/>
+    <ellipse cx="236" cy="150" rx="26" ry="35" transform="rotate(-6 236 150)"/>
+    <ellipse cx="292" cy="150" rx="26" ry="35" transform="rotate(6 292 150)"/>
+    <ellipse cx="342" cy="182" rx="26" ry="34" transform="rotate(20 342 182)"/>
+    <path d="M264 212c38 0 82 44 82 86 0 30-22 44-48 40-14-2-22-8-34-8s-20 6-34 8c-26 4-48-10-48-40 0-42 44-86 82-86z"/>
+  </g>
+
+  <!-- Annual production bars on the main pad -->
+  <g>
+    <rect x="226" y="296" width="14" height="22" rx="3" fill="url(#barGrad)"/>
+    <rect x="246" y="280" width="14" height="38" rx="3" fill="url(#barGrad)"/>
+    <rect x="266" y="266" width="14" height="52" rx="3" fill="#0284C7"/>
+    <rect x="286" y="286" width="14" height="32" rx="3" fill="url(#barGrad)"/>
+    <line x1="220" y1="321" x2="306" y2="321" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Registry check mark -->
+  <circle cx="370" cy="372" r="34" fill="#0B1938" stroke="url(#goldRim)" stroke-width="6"/>
+  <path d="M354 372l11 11 21-23" stroke="#6FCF9C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sparkle (AI-assisted) -->
+  <path d="M138 336C138 358 143 363 165 363C143 363 138 368 138 390C138 368 133 363 111 363C133 363 138 358 138 336Z" fill="#7DD3FC"/>
+</svg>

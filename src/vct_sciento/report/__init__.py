@@ -16,6 +16,21 @@ from . import i18n as L
 FORMATS = ("html", "docx", "pdf")
 
 
+PDF_FALLBACK = {
+    "pt": "PDF gerado pelo ReportLab (motor alternativo): o WeasyPrint não encontrou as bibliotecas do sistema "
+          "(Pango), comum no Windows. O conteúdo é o mesmo; a diagramação é mais simples.",
+    "en": "PDF created with ReportLab (fallback engine): WeasyPrint could not find its system libraries (Pango), "
+          "common on Windows. Same content; simpler layout.",
+    "es": "PDF generado con ReportLab (motor alternativo): WeasyPrint no encontró las bibliotecas del sistema "
+          "(Pango), algo común en Windows. El contenido es el mismo; la maquetación es más sencilla.",
+}
+PDF_UNAVAILABLE = {
+    "pt": "PDF não gerado ({err}); HTML e DOCX foram gerados. Instale o extra [sciento] (inclui o ReportLab).",
+    "en": "PDF not created ({err}); HTML and DOCX were created. Install the [sciento] extra (includes ReportLab).",
+    "es": "PDF no generado ({err}); se generaron HTML y DOCX. Instale el extra [sciento] (incluye ReportLab).",
+}
+
+
 def build(selection_dir: Path, *, language: str | None = None, formats: tuple[str, ...] | list[str] = FORMATS,
           params: dict[str, Any] | None = None, root: Path | None = None) -> dict[str, Any]:
     """Analyze the selection (cached by input hash) and write the report. Empty topics get a report too."""
@@ -45,8 +60,16 @@ def build(selection_dir: Path, *, language: str | None = None, formats: tuple[st
         p = out / "report.html"
         p.write_text(render.to_html(doc), encoding="utf-8")
         files["html"] = str(p)
+    problems: list[str] = []
+    pdf_engine = None
     if "pdf" in formats:
-        files["pdf"] = str(render.to_pdf(doc, out / "report.pdf"))
+        try:  # WeasyPrint, else ReportLab (no Pango, e.g. Windows); HTML/DOCX are kept even if both fail
+            path, pdf_engine, why = render.make_pdf(doc, out / "report.pdf")
+            files["pdf"] = str(path)
+            if why:
+                problems.append(PDF_FALLBACK[lang] + f" ({why})")
+        except (ImportError, OSError) as exc:
+            problems.append(PDF_UNAVAILABLE[lang].format(err=f"{type(exc).__name__}: {str(exc)[:160]}"))
     if "docx" in formats:
         files["docx"] = str(render.to_docx(doc, out / "report.docx"))
     if res is not None:
@@ -63,9 +86,10 @@ def build(selection_dir: Path, *, language: str | None = None, formats: tuple[st
         files["supplementary"] = str(out / "supplementary_S1.csv")
         files["results"] = str(Path(res["path"]) / "results.json")
     return {"topic": sel["topic"], "language": lang, "n": sel["final"]["n"], "path": str(out), "files": files,
-            "figures": doc.nfig, "tables": doc.ntab, "figures_dir": str(figdir) if doc.nfig else None,
+            "pdf_engine": pdf_engine, "figures": doc.nfig, "tables": doc.ntab, "figures_dir": str(figdir) if doc.nfig else None,
             "results_sha256": (res or {}).get("results_sha256", "")[:16] or None,
-            "warnings": [model.warning_text(w, lang) for w in (res["warnings"] if res else sel.get("warnings", []))]}
+            "warnings": problems + [model.warning_text(w, lang)
+                                    for w in (res["warnings"] if res else sel.get("warnings", []))]}
 
 
 def latest_results(selection_dir: Path) -> Path:

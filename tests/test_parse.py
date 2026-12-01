@@ -68,3 +68,14 @@ def test_card_index_and_matching(cards):
 
 def test_prune_keeps_false():
     assert parse.prune({"a": "", "b": False, "c": [None, 1], "d": {}}) == {"b": False, "c": [1]}
+
+
+def test_location_synonyms_and_unknown_keys():
+    import pytest
+
+    from vct_mcp.server import norm_location
+    assert norm_location({"zip": "80523", "distance": 300}) == {"zip": "80523", "radiusMi": 300}
+    assert norm_location({"latitude": 40.5, "lng": -105.1, "radius": 50}) == {"lat": 40.5, "lon": -105.1,
+                                                                              "radiusMi": 50}
+    with pytest.raises(ValueError, match="unknown key 'km'"):
+        norm_location({"zip": "80523", "km": 10})

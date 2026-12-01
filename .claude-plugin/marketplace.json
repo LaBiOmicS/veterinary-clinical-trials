@@ -4,27 +4,52 @@
     "name": "LaBiOmicS / UMC",
     "email": "fabianomenegidio@umc.br"
   },
-  "description": "LaBiOmicS / UMC plugins for research: academic peer review, congress abstract evaluation, WHOQOL quality-of-life analysis and the AVMA Veterinary Clinical Trials Registry.",
+  "description": "LaBiOmicS / UMC plugins for research: academic peer review, congress abstract evaluation, WHOQOL quality-of-life analysis, the CEP-UMC pre-submission tutor, the scientific methodology specialist and the AVMA Veterinary Clinical Trials Registry with scientometrics.",
   "plugins": [
     {
       "name": "academic-peer-review",
-      "source": {"source": "github", "repo": "LaBiOmicS/academic-peer-review"},
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/academic-peer-review"
+      },
       "description": "Multi-reviewer academic peer review panel with statistical, citation, journal-scope and FAIR audits, and PDF report synthesis."
     },
     {
       "name": "congress-abstract-review",
-      "source": {"source": "github", "repo": "LaBiOmicS/congress-abstract-review"},
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/congress-abstract-review"
+      },
       "description": "Evaluation of congress abstracts and expanded abstracts: edital compliance, promised-results detection, evaluator panel, barema scoring and committee spreadsheet."
     },
     {
       "name": "whoqol-toolkit",
-      "source": {"source": "github", "repo": "LaBiOmicS/whoqol-toolkit"},
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/whoqol-toolkit"
+      },
       "description": "WHOQOL scoring, psychometrics and publication-grade statistics."
+    },
+    {
+      "name": "cep-umc-tutor",
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/cep-umc-tutor"
+      },
+      "description": "Pre-submission tutor for the CEP-UMC research ethics committee: ethics and document checks with requirement IDs (Track A) and level-calibrated academic suggestions (Track B)."
+    },
+    {
+      "name": "metodologia-cientifica",
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/metodologia-cientifica"
+      },
+      "description": "Scientific methodology specialist: from topic to study design, with a script-checked alignment matrix (problem, question, objectives, hypotheses, variables, data collection, analysis), a catalogue of study designs, threats to validity and reporting guidelines. Portuguese, ABNT by default."
     },
     {
       "name": "veterinary-clinical-trials",
       "source": "./",
-      "description": "MCP server for the AVMA Veterinary Clinical Trials Registry: search, records, results and patient matching."
+      "description": "AVMA Veterinary Clinical Trials Registry: search, records, results and patient matching, plus scientometrics of a topic (screening, analyses, networks, thematic maps, reports in PT/EN/ES)."
     }
   ]
 }

@@ -33,8 +33,9 @@ interventionType, financialIncentive and status are exact category labels — di
 vct_get_field_values) → vct_get_study_record (eligibility criteria, outcomes, funding, investigators, sites) → \
 vct_get_study_results (posted results text and documents). Use vct_get_study_count with groupBy for cheap \
 breakdowns and vct_find_eligible to match an animal patient (species + conditions + location) to recruiting \
-studies. Status vocabulary: RECRUITING, COMPLETED, COMPLETED_WITH_RESULTS, SUSPENDED, PENDING. There are no \
-trial phases, enrollment counts or NCT-style dates in this registry. Geographic search uses a US ZIP code or \
+studies. Status vocabulary: RECRUITING, COMPLETED, COMPLETED_WITH_RESULTS, SUSPENDED, PENDING. Records carry the \
+planned start and end dates declared by the registrant (dates.start / dates.end; less reliable for VCT16 \
+studies migrated from the old database); there are no trial phases, enrollment counts or completion dates. Geographic search uses a US ZIP code or \
 lat/lon with a radius in miles. Inclusion/exclusion criteria are free text and are never machine-checked: \
 read them before calling a study a match, and always tell owners to talk to their veterinarian and the \
 study contact. The vct-guide skill carries the details. \
@@ -82,7 +83,27 @@ def _as_list(v: Any) -> list[str]:
     return [str(x) for x in v]
 
 
+LOCATION_ALIASES = {"radiusmi": "radiusMi", "radius": "radiusMi", "radiusmiles": "radiusMi", "radius_mi": "radiusMi",
+                    "distance": "radiusMi", "miles": "radiusMi", "zip": "zip", "zipcode": "zip", "zip_code": "zip",
+                    "postalcode": "zip", "postal_code": "zip", "lat": "lat", "latitude": "lat", "lon": "lon",
+                    "lng": "lon", "long": "lon", "longitude": "lon"}
+
+
+def norm_location(loc: dict[str, Any] | None, name: str = "near") -> dict[str, Any] | None:
+    """Canonical {zip | lat, lon, radiusMi}; common synonyms accepted, any other key rejected (never ignored)."""
+    if not loc:
+        return None
+    out: dict[str, Any] = {}
+    for k, v in loc.items():
+        canon = LOCATION_ALIASES.get(str(k).lower())
+        if canon is None:
+            raise ValueError(f"{name}: unknown key {k!r}; use zip or lat+lon, plus radiusMi (miles)")
+        out[canon] = v
+    return out
+
+
 def _geo_filter(near: dict[str, Any] | None) -> tuple[str, str, str] | None:
+    near = norm_location(near)
     if not near:
         return None
     radius = near.get("radiusMi", 100)
@@ -343,6 +364,11 @@ FIELD_DEFINITIONS: list[dict[str, str]] = [
      "description": "Outcome name, how it is measured, and its endpoint."},
     {"field": "potentialBenefits / potentialRisks", "type": "text", "where": "record",
      "description": "Benefits and risks to the animal as stated for owners."},
+    {"field": "dates.start / dates.end", "type": "date", "where": "record",
+     "description": "Planned study start and end declared by the registrant (VCT16 migrated studies: less "
+                    "reliable). Not an actual completion date."},
+    {"field": "registryIds", "type": "object", "where": "record",
+     "description": "StudyPages id, IACUC number, AVMA id, NCT id and study code, when declared."},
     {"field": "funding.sources / funding.types", "type": "text / enum[]", "where": "record",
      "description": "Funder names; types among government, foundation, company, institution, none."},
     {"field": "studyResults", "type": "text", "where": "record, results",
@@ -360,7 +386,8 @@ FIELD_DEFINITIONS: list[dict[str, str]] = [
 async def vct_get_field_definitions() -> dict[str, Any]:
     """Describe the fields returned and filterable by the vct_* tools (the registry's data model).
 
-    The registry has no phases, enrollment counts or detailed dates; categorical filters use exact labels
+    The registry has no phases, enrollment counts or actual completion dates (only the planned start/end dates
+    declared by the registrant); categorical filters use exact labels
     listed by vct_get_field_values.
     """
     return {"fields": FIELD_DEFINITIONS}
@@ -418,6 +445,7 @@ async def vct_get_study_record(
         locs = rec.get("locations") or []
         total = len(locs)
         filters: dict[str, Any] = {}
+        nearLocation = norm_location(nearLocation, "nearLocation")
         if nearLocation:
             if nearLocation.get("lat") is None or nearLocation.get("lon") is None:
                 raise ValueError("nearLocation needs lat and lon")
@@ -507,7 +535,7 @@ async def vct_find_eligible(
     try:
         sp = parse.norm_species(species)
         crit = _criteria(species=[sp], statusFilter=["RECRUITING"] if recruitingOnly else None)
-        near = dict(location) if location else None
+        near = norm_location(location, "location")
         if near is not None and "radiusMi" not in near:
             near["radiusMi"] = 100
 

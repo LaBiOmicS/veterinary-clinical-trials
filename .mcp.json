@@ -2,7 +2,7 @@
   "mcpServers": {
     "veterinary-clinical-trials": {
       "command": "uv",
-      "args": ["run", "--quiet", "--extra", "sciento", "--directory", "${CLAUDE_PLUGIN_ROOT}", "vct-mcp"]
+      "args": ["run", "--quiet", "--extra", "sciento", "--directory", "${CLAUDE_PLUGIN_ROOT:-.}", "vct-mcp"]
     }
   }
 }

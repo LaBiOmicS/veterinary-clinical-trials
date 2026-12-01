@@ -319,9 +319,9 @@ def _institutions(d: Doc, i: dict[str, Any], lang: str) -> None:
                       "fig_lead_institutions") if d.figdir else None
         d.figure(fig, L.ui(lang, "col_inst"),
                  ([L.ui(lang, "col_inst"), L.ui(lang, "col_type"), L.ui(lang, "col_state"), L.ui(lang, "col_studies"),
-                   L.ui(lang, "col_share")],
-                  [[x["name"], L.label(x["type"], lang), x["state"], x["studies"], L.pct(x["share"], lang)]
-                   for x in lead]))
+                   L.ui(lang, "col_share"), "ROR"],
+                  [[x["name"], L.label(x["type"], lang), x["state"], x["studies"], L.pct(x["share"], lang),
+                    x.get("ror", "").rsplit("/", 1)[-1]] for x in lead]))
         d.p(L.t(lang, "lead_top", name=lead[0]["name"], k=lead[0]["studies"], pct=L.pct(lead[0]["share"], lang)))
     c = i["lead_concentration"]
     if c["topic"]["gini"] is not None:

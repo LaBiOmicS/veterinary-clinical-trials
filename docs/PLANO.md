@@ -160,7 +160,7 @@ Cada análise sai para o tema e, quando faz sentido, **comparada à linha de bas
 | Método das redes | contagem completa ou fracionária, association strength, Leiden, **layout VOS**, visualizações de rede, overlay (ano médio, tipo de financiamento) e densidade | van Eck & Waltman; Traag et al. |
 | Estrutura temática | mapa temático (centralidade × densidade), evolução por períodos, trend topics, estrutura conceitual (MCA + k-means), three-field (financiador → instituição → subárea; intervenção → desfecho → espécie) | Callon; Cobo et al.; Aria & Cuccurullo |
 | Desenho | randomização, cegamento, grupo controle, número e tipo de desfechos, extensão dos critérios, por período | meta-research |
-| Transparência | proporção com resultados no registro; proporção publicada, tempo até a publicação, periódicos e citações (fase 8), por período e tipo de financiamento | — |
+| Transparência | proporção com resultados no registro, por período e tipo de financiamento | — |
 
 **Implementação da fase 4** (`src/vct_sciento/analysis/`, só biblioteca padrão): o resultado principal de cada
 comparação é um **tamanho de efeito com IC 95%**: diferença em pontos percentuais (IC de Newcombe, conferido
@@ -230,7 +230,7 @@ Gerado inteiramente pelo plugin, em HTML (navegável, figuras interativas) e DOC
 idioma, frases-modelo PT/EN/ES, motivos de omissão e avisos por código), `figures.py` (matplotlib; PNG 300 dpi e
 SVG; paleta categórica validada em ordem fixa, rampa sequencial para o ano médio, rótulos diretos sem
 sobreposição), `model.py` (blocos do documento), `render.py` (HTML autocontido com SVG embutido e dados de cada
-figura; PDF pelo WeasyPrint a partir do mesmo HTML, A4 com paginação; DOCX pelo python-docx). Avisos e omissões
+figura; PDF pelo WeasyPrint a partir do mesmo HTML, A4 com paginação, ou pelo ReportLab a partir do mesmo modelo quando falta o Pango, como no Windows (`VCT_PDF_ENGINE` força um dos dois); DOCX pelo python-docx). Avisos e omissões
 saem das análises como código + parâmetros, e o relatório os traduz. Critérios I/E aparecem como escritos na
 especificação (idioma do `topic.yaml`). Saída: `<seleção>/report/<hash da análise>/<idioma>/`. Tempo: ~20 s
 para osteossarcoma com os três formatos.
@@ -273,7 +273,7 @@ corpus inteiro.
 
 **Dependências** (extra `[sciento]`, para o MCP de busca continuar leve): pandas, pyarrow, numpy, scipy,
 scikit-learn, networkx, python-igraph + leidenalg, matplotlib, plotly, jinja2, python-docx, openpyxl,
-weasyprint (PDF).
+weasyprint (PDF) e reportlab (PDF sem Pango, Windows).
 
 ## 8. Fases e critérios de aceite
 
@@ -286,7 +286,7 @@ weasyprint (PDF).
 | 5. Redes e temática ✅ (01/12/2026) | colaboração, bipartida, coocorrência, layout VOS, Leiden, sensibilidade, overlay, mapa e evolução temática, trend topics, MCA, three-field | layout validado contra casos analíticos (2 nós, triângulo, hexágono); omissão correta em temas pequenos (teste no snapshot: osteoartrite parcial, epilepsia sem redes); `results_sha256` idêntico em execuções repetidas |
 | 6. Relatório ✅ (01/12/2026) | modelos de texto PT/EN/ES, HTML/DOCX/PDF, figuras PNG/SVG, avisos, tabela suplementar S1, `vct-sciento report/run`, `vct_report`, `vct_run`, `vct_report_query` | relatório dos 6 temas de referência com um comando (`vct-sciento run`), inclusive os vazios (teste no snapshot) |
 | 7. Monitoramento ✅ (01/12/2026) | diff estudo a estudo entre snapshots, atualização do tema com triagem herdada, relatórios "o que mudou" (registro e tema) PT/EN/ES, rotina `vct-sciento monitor update` (agendável), `vct_monitor` | relatório "o que mudou" entre as coletas reais de 25/11 e 01/12/2026 (859 → 859; 7 estudos recrutando → concluído), teste no snapshot; os 6 temas de referência atualizados |
-| 8. Enriquecimento externo | ROR; vínculo estudo → publicação (OpenAlex/PubMed), periódico, citações | precisão e revocação do vínculo medidas numa amostra conferida |
+| 8. ROR ✅ (01/12/2026) | identificador ROR das instituições normalizadas (`vct-sciento enrich ror`), dicionário curado `ror.csv`, ROR no ranking de instituições e no relatório | 39 instituições com ROR (35 confirmadas pela regra, 5 curadas), cobrindo a instituição responsável de 83,2% dos estudos; os 35 confirmados conferidos um a um; nenhuma divergência de país |
 
 **Temas de referência para teste:**
 - linfoma, com cães e gatos (n ≈ 109);
@@ -322,6 +322,7 @@ weasyprint (PDF).
   **registrados no AVMA**, não toda a pesquisa clínica veterinária do tema.
 - Temas pequenos limitam redes e análises temáticas.
 - Campos declarados pelo registrante (randomização, financiamento) podem estar incompletos.
+- O plugin não verifica se os ensaios foram publicados (decisão 3b).
 - Estudos migrados (`VCT16`) têm datas e status menos confiáveis; o relatório oferece análise excluindo-os.
 - Parâmetros de rede mudam os clusters: o relatório traz os parâmetros e a sensibilidade.
 
@@ -330,11 +331,15 @@ weasyprint (PDF).
 1. **Plugin único** `veterinary-clinical-trials`, com o MCP de busca e o motor de cienciometria; as
    dependências de análise ficam no extra `[sciento]`.
 2. **Relatório em HTML, DOCX e PDF.**
-3. **Fontes externas só para enriquecer** os estudos do AVMA, sem acrescentar ensaios:
-   - ROR, para padronizar instituições;
-   - OpenAlex e PubMed, para saber se cada estudo virou publicação (vínculo por menção explícita, título,
-     investigador e datas, com escore e conferência), quando foi publicado, em que periódico e com quantas
-     citações (fonte e data declaradas). Isso entra no bloco **Transparência** e numa fase própria (8).
+3. **Fonte externa só para enriquecer** os estudos do AVMA, sem acrescentar ensaios: o ROR, para padronizar
+   instituições. O vínculo estudo → publicação (OpenAlex/PubMed) foi **retirado** em 01/12/2026 (ver 3b).
+3b. **Sem vínculo estudo → publicação** (01/12/2026). O protótipo foi testado numa amostra de calibração de 20
+   estudos concluídos, com 201 pares julgados pelo agente. A regra automática chegou no máximo a 31% de
+   precisão por par: as outras publicações do mesmo grupo sobre o mesmo tema não se separam do relato do
+   ensaio. Na prática, a decisão ficaria com a revisão (agente + humano, ~1000 pares por tema), e não com o
+   código. Isso contraria o princípio do plugin, e a pergunta "o ensaio virou artigo?" é de meta-pesquisa, não
+   de cienciometria clássica. O plugin fica com a cienciometria dos ensaios registrados; a transparência é
+   medida só pelos resultados postados no registro.
 4. **Temas de referência**: linfoma, osteossarcoma, osteoartrite, epilepsia, laminite (n = 1) e mastite
    (n = 0).
 5. **Triagem pelo agente**: o agente avalia todos os candidatos contra critérios explícitos de inclusão e

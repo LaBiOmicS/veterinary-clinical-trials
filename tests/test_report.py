@@ -121,3 +121,41 @@ def test_cli_run_keeps_screening(tmp_path, capsys):
     assert cli.main(args) == 0
     second = json.loads(capsys.readouterr().out)
     assert second["n"] == 19
+
+
+def test_pdf_falls_back_to_reportlab(tmp_path, monkeypatch):
+    """Without WeasyPrint's system libraries (Windows) the PDF comes from ReportLab, with a note."""
+    from vct_sciento.report import render
+
+    def broken(doc, out):
+        raise OSError("cannot load library 'libpango-1.0-0'")
+
+    monkeypatch.setattr(render, "to_pdf", broken)
+    out = _registry(tmp_path, n=30)
+    r = R.build(out, language="pt", formats=["html", "pdf", "docx"], root=tmp_path)
+    assert set(r["files"]) >= {"html", "docx", "pdf"} and r["pdf_engine"] == "reportlab"
+    pdf = (tmp_path / r["files"]["pdf"]).read_bytes()
+    assert pdf.startswith(b"%PDF") and len(pdf) > 10_000 and b"ReportLab" in pdf
+    assert r["warnings"][0].startswith("PDF gerado pelo ReportLab") and "libpango" in r["warnings"][0]
+
+
+def test_reportlab_engine_forced(tmp_path, monkeypatch):
+    monkeypatch.setenv("VCT_PDF_ENGINE", "reportlab")
+    out = _registry(tmp_path, n=30)
+    r = R.build(out, language="es", formats=["pdf"], root=tmp_path)
+    assert r["pdf_engine"] == "reportlab" and not any(w.startswith("PDF") for w in r["warnings"])
+    assert (tmp_path / r["files"]["pdf"]).read_bytes().startswith(b"%PDF")
+
+
+def test_pdf_failure_keeps_html_and_docx(tmp_path, monkeypatch):
+    """If no engine works, HTML and DOCX are still created, with a warning."""
+    from vct_sciento.report import render
+
+    def broken(doc, out):
+        raise ImportError("No module named 'reportlab'")
+
+    monkeypatch.setattr(render, "make_pdf", broken)
+    out = _registry(tmp_path, n=30)
+    r = R.build(out, language="pt", formats=["html", "pdf", "docx"], root=tmp_path)
+    assert set(r["files"]) >= {"html", "docx"} and "pdf" not in r["files"]
+    assert r["warnings"][0].startswith("PDF não gerado") and "reportlab" in r["warnings"][0]

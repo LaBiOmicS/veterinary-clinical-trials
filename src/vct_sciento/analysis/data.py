@@ -35,6 +35,7 @@ class Dataset:
     sites: dict[str, list[dict[str, str]]] = field(default_factory=dict)
     site_inst: dict[str, list[dict[str, str]]] = field(default_factory=dict)
     lead: dict[str, dict[str, str]] = field(default_factory=dict)
+    ror: dict[str, str] = field(default_factory=dict)
     funders: dict[str, list[dict[str, str]]] = field(default_factory=dict)
     investigators: dict[str, list[str]] = field(default_factory=dict)
     outcomes: dict[str, list[dict[str, str]]] = field(default_factory=dict)
@@ -53,7 +54,8 @@ class Dataset:
                 "snapshot_studies_sha256": self.snapshot_manifest["files"]["tables/studies.csv"]["sha256"],
                 "normalization_version": self.norm_manifest["version_sha256"],
                 "selection_spec_hash": self.selection["spec_hash"],
-                "topic_codes_sha256": hashlib.sha256(codes.encode()).hexdigest()}
+                "topic_codes_sha256": hashlib.sha256(codes.encode()).hexdigest(),
+                "ror_sha256": hashlib.sha256(json.dumps(sorted(self.ror.items())).encode()).hexdigest()}
 
 
 def load(selection_dir: Path, root: Path | None = None) -> Dataset:
@@ -92,6 +94,9 @@ def load(selection_dir: Path, root: Path | None = None) -> Dataset:
     ds.investigators = dict(inv)
     ds.site_inst = group(_read(ndir / "site_institutions.csv"))
     ds.lead = {r["vct_code"]: r for r in _read(ndir / "study_institutions.csv")}
+    rp = ndir / "ror" / "institutions_ror.csv"  # phase 8 (vct-sciento enrich ror); optional
+    ds.ror = {r["inst_id"]: r["ror_id"] for r in _read(rp) if r["status"] in ("curated", "confirmed")
+              and r["ror_id"]} if rp.exists() else {}
     ds.funders = group(_read(ndir / "study_funders.csv"))
     ds.outcomes = group(_read(ndir / "study_outcomes.csv"))
     ds.terms = group(_read(ndir / "study_terms.csv"))
