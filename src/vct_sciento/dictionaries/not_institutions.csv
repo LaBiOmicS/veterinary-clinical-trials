@@ -1,0 +1,7 @@
+pattern,reason
+^field sites?$,generic placeholder
+^clinical studies$,generic placeholder
+^primary dvm clinic$,generic placeholder
+locations are under|for locations|has multiple locations|^other .* clinics$,pointer to a list of locations
+^(?:new york|boca raton|anchorage)\b.*$,city name only
+endurance race,event venue

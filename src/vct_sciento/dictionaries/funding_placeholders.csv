@@ -1,0 +1,4 @@
+pattern
+^(?:n/?a|none|na|not applicable|-+|tbd|unknown)$
+^(?:the )?(?:study )?sponsor$
+^donors?$

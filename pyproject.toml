@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "veterinary-clinical-trials"
+version = "0.1.0"
+description = "MCP server and plugin (Claude Code and Antigravity) for the AVMA Veterinary Clinical Trials Registry (veterinaryclinicaltrials.org)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Prof. Dr. Fabiano Bezerra Menegidio", email = "fabianomenegidio@umc.br" }
+]
+keywords = ["mcp", "veterinary", "clinical-trials", "avma", "claude-code", "antigravity"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "mcp>=1.6",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# networks, VOS layout, Leiden clustering and thematic analyses (phase 5)
+sciento = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "igraph>=0.11",
+    "threadpoolctl>=3.1",
+    # report (phase 6): figures, DOCX and PDF
+    "matplotlib>=3.8",
+    "python-docx>=1.1",
+    "weasyprint>=62",
+]
+
+[project.urls]
+Homepage = "https://github.com/LaBiOmicS/veterinary-clinical-trials"
+Repository = "https://github.com/LaBiOmicS/veterinary-clinical-trials.git"
+Issues = "https://github.com/LaBiOmicS/veterinary-clinical-trials/issues"
+
+[project.scripts]
+vct-mcp = "vct_mcp.server:main"
+vct-sciento = "vct_sciento.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vct_mcp", "src/vct_sciento"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live: hits veterinaryclinicaltrials.org (run with -m live)",
+    "snapshot: regression on the local 2026-11-25 registry snapshot (run with -m snapshot)",
+]
+addopts = "-m 'not live and not snapshot'"
+asyncio_default_fixture_loop_scope = "function"

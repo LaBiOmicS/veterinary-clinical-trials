@@ -1,0 +1,11 @@
+class,label_pt,pattern
+survival_progression,Sobrevida / progressão,survival|progression|\bpfs\b|\bdfi\b|\bttp\b|time to (?:progression|metasta|recurrence|relapse|tumor)|metasta|recurren|relapse|disease[ -]free|remission duration|time to (?:death|euthanasia)
+tumor_response,Resposta tumoral,tumou?r (?:response|size|volume|measurement|shrink|reduction|burden|control)|shrink|recist|\bvcog\b.*response|response rate|objective response|remission|clinical response|response to (?:therapy|treatment)|regression|lymph node (?:size|measurement)
+safety,Segurança / toxicidade,safety|toxicit|adverse|side effect|tolerab|dose[ -]limiting|\bctcae\b
+pharmacokinetics,Farmacocinética / dose,pharmacokinetic|pharmacodynamic|plasma concentration|serum concentration|blood (?:levels|concentration)|drug (?:levels|concentration|distribution)|bioavailab|\bpk\b|dose[ -]?(?:finding|escalation)|maximum tolerated|\bmtd\b|half[ -]life
+pain_mobility,Dor / mobilidade,\bpain|analges|lameness|\bgait\b|mobility|\bcbpi\b|\blobs\b|force plate|joint function|activity monitor|accelerometr|range of motion|ambulat|limb use
+quality_of_life,Qualidade de vida / relato do tutor,quality of life|\bqol\b|owner[ -](?:reported|assessment|questionnaire|survey)|questionnaire|survey|wellbeing|well-being
+diagnostic,Diagnóstico / imagem,diagnos|sensitivity|specificity|accuracy|detection|detect\b|imaging|\bmri\b|\bct\b|\bpet\b|ultrasound|radiograph|screening test
+biomarker_mechanism,Biomarcador / mecanismo,biomarker|immune|immuno|cytokine|microbio|gene expression|flow cytometr|\bt[ -]?cells?\b|lymphocyte|antibod|marker|transcript|genomic|sequencing|mutation|inflammat
+clinical_disease,Sinais clínicos / medida da doença,clinical (?:signs|score|scores|improvement|outcome)|seizure|glucose|insulin|proteinuria|creatinine|\bsdma\b|pruritus|itch|lesion|healing|wound|stool|fecal score|weight|body condition|echocardiogra|blood pressure|cardiac|heart|kidney|renal|liver|urin|cough|vomit|diarrh|appetite|tear production|intraocular|visual|vision|hearing|otitis|dermatit
+efficacy_generic,Eficácia (genérica),efficacy|effective|effectiveness|improve|benefit|outcome

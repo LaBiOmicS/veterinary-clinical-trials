@@ -1,0 +1,84 @@
+inst_id,name,type,country,state,network,domains,pattern,pattern_states,note
+csu,Colorado State University,academic,US,CO,,colostate.edu,colorado state|\bcsu\b|flint animal cancer|johnson family equine,,
+osu,The Ohio State University,academic,US,OH,,osu.edu,ohio state|hummel trueman|blue buffalo veterinary clinical trials|\bosu\b,OH,
+ncsu,North Carolina State University,academic,US,NC,,ncsu.edu,north carolina state|\bnc state\b|\bncsu\b,,
+uf,University of Florida,academic,US,FL,,ufl.edu|vetmed.ufl.edu,university of florida|univeristy of florida|\buf\b|^us small animal hospital$|^2015 sw 16th ave$,FL,
+vt,Virginia-Maryland College of Veterinary Medicine (Virginia Tech),academic,US,VA,,vt.edu,virginia[ -]+maryland|virginia tech,,
+ucd,"University of California, Davis",academic,US,CA,,ucdavis.edu,"\buc davis\b|university of california[ ,-]+davis|^1 garrod drive$",,
+cornell,Cornell University,academic,US,NY,,cornell.edu,cornell,,
+mizzou,University of Missouri,academic,US,MO,,missouri.edu,university of missouri|^mu veterinary|mizzou,,
+upenn,University of Pennsylvania,academic,US,PA,,vet.upenn.edu|upenn.edu,university of pennsylvania|\bpenn vet\b|ryan veterinary hospital,,
+umn,University of Minnesota,academic,US,MN,,umn.edu,university of minnesota,,
+ksu,Kansas State University,academic,US,KS,,vet.k-state.edu,kansas state,,
+uw,University of Wisconsin-Madison,academic,US,WI,,wisc.edu|vetmed.wisc.edu,university of wisconsin|\buw[ -]+madison\b|^uw veterinary,,
+tamu,Texas A&M University,academic,US,TX,,cvm.tamu.edu|tamu.edu,texas a ?(?:&|and) ?m\b,,
+tufts,Tufts University,academic,US,MA,,tufts.edu,tufts|cummings school,,
+purdue,Purdue University,academic,US,IN,,purdue.edu,purdue,,
+jhu,Johns Hopkins University,academic,US,MD,,jhmi.edu,johns hopkins,,
+auburn,Auburn University,academic,US,AL,,auburn.edu,auburn university,,
+uga,University of Georgia,academic,US,GA,,uga.edu,university of georgia,,
+isu,Iowa State University,academic,US,IA,,iastate.edu,iowa state|lloyd veterinary medical center,,
+guelph,University of Guelph (Ontario Veterinary College),academic,CA,ON,,uoguelph.ca,guelph|ontario veterinary (?:college|centre),,
+msu,Michigan State University,academic,US,MI,,msu.edu,michigan state,,
+msstate,Mississippi State University,academic,US,MS,,cvm.msstate.edu,mississippi state,,
+utsw,UT Southwestern Medical Center,academic,US,TX,,utsouthwestern.edu,ut southwestern,,
+oregonstate,Oregon State University,academic,US,OR,,oregonstate.edu,oregon state,,
+utk,University of Tennessee,academic,US,TN,,utk.edu,university of tennessee,,
+uiuc,University of Illinois,academic,US,IL,,illinois.edu,university of illinois,,
+uwyo,University of Wyoming,academic,US,WY,,uwyo.edu,university of wyoming|wyoming state veterinary laboratory,,
+usask,University of Saskatchewan,academic,CA,SK,,usask.ca,saskatchewan,,
+umontreal,Université de Montréal,academic,CA,QC,,umontreal.ca,universite de montreal|university of montreal,,
+arizona,University of Arizona,academic,US,AZ,,email.arizona.edu|arizona.edu,university of arizona,,
+midwestern,Midwestern University,academic,US,AZ,,midwestern.edu,midwestern university,,
+uab,University of Alabama at Birmingham,academic,US,AL,,uabmc.edu,university of alabama at birmingham,,
+lsu,Louisiana State University,academic,US,LA,,,louisiana state,,
+wsu,Washington State University,academic,US,WA,,wsu.edu,washington state university,,
+upei,University of Prince Edward Island,academic,CA,PE,,,prince edward island,,
+bristol,University of Bristol,academic,GB,,,,university of bristol|langford vets,,
+glasgow,University of Glasgow,academic,GB,,,,university of glasgow,,
+nih,National Institutes of Health,government,US,MD,,mail.nih.gov|nih.gov,national institutes of health,,
+amc,Animal Medical Center (New York),nonprofit_hospital,US,NY,,amcny.org,^(?:the )?animal medical center$,NY,
+dap,Dog Aging Project,research_consortium,US,,,dogagingproject.org,dog aging project,,
+ethos_discovery,Ethos Discovery,research_nonprofit,US,,Ethos,ethosdiscovery.org,ethos discovery,,
+ethos,Ethos Veterinary Health,corporate_network,US,,Ethos,ethosvet.com,\bethos\b,,network only when the name says so
+vca,VCA Animal Hospitals,corporate_network,US,,VCA,vca.com,\bvca\b,,network only when the name says so
+bluepearl,BluePearl,corporate_network,US,,BluePearl,,blue ?pearl|^bp clearwater$,,network only when the name says so
+medvet,MedVet,corporate_network,US,,MedVet,,\bmedvet\b,,network only when the name says so
+petcure,PetCure Oncology,corporate_network,US,,PetCure Oncology,petcureoncology.com,petcure,,network only when the name says so
+sage,SAGE Veterinary Centers,corporate_network,US,CA,SAGE,,^sage\b,,network only when the name says so
+vos,Veterinary Oncology Services,private_practice,US,NY,,petcancerinformation.com,veterinary oncology services|petcancerinformation,,
+guardian,Guardian Veterinary Specialists,private_practice,US,NY,,guardianveterinaryspecialists.com,guardian veterinary specialists,,
+tos,The Oncology Service,private_practice,US,VA,,tosvets.com,the oncology service,,
+vosm,Veterinary Orthopedic & Sports Medicine Group,private_practice,US,MD,,vosm.com,veterinary orthopedic (?:&|and) sports medicine,,
+vcss,Veterinary Cancer & Surgery Specialists,private_practice,US,OR,,vcsspdx.com,veterinary cancer (?:&|and) surgery specialists,,
+ccor,Colorado Canine Orthopedics & Rehab,private_practice,US,CO,,canineortho.com,colorado canine orthopedics,,
+vohc,Veterinary Oncology and Hematology Center,private_practice,US,CT,,vcchope.com,veterinary oncology and hematology center,,name taken from the only site of the domain's study
+hope,Hope Veterinary Specialists,private_practice,US,PA,,,hope veterinary specialists,,
+aci_bio,ACI Biosciences,company,US,,,acibiosciences.com,,,name inferred from the domain
+animalci,Animal Clinical Investigation,cro,US,,,animalci.com,,,name inferred from the domain
+pathogenes,PathoGenes,company,US,,,pathogenes.com,,,name inferred from the domain
+kubanda,Kubanda Cryotherapy,company,US,,,kubandacryo.com,,,name inferred from the domain
+castr,CASTR Alliance,company,US,,,castr-alliance.com,,,name inferred from the domain
+aratana,Aratana Therapeutics,company,US,,,aratana.com,,,
+pulse,Pulse Biosciences,company,US,,,pulsebiosciences.com,,,
+bodevet,BodeVet,company,US,,,bodevet.com,,,
+kindred,Kindred Biosciences,company,US,,,kindredbio.com,,,
+basepaws,Basepaws,company,US,CA,,basepaws.com,^basepaws$,,
+radicle,Radicle Science,company,US,,,radiclescience.com,,,
+abscience,AB Science,company,FR,,,ab-science.com,,,
+parnell,Parnell,company,,,,parnell.com,,,
+ecr,ECR Trials,cro,,,,ecrtrials.com,,,name inferred from the domain
+vetdc,VetDC,company,US,CO,,vet-dc.com,,,
+scoutbio,Scout Bio,company,US,,,scoutbio.co,,,
+ardent,Ardent Animal Health,company,US,,,ardentanimalhealth.com,,,
+auxilium,Auxilium MD,company,US,TX,,auxiliummd.com,^auxilium md$,,
+bionutrition,Bio-Nutrition Laboratories,company,US,,,bio-nutritionlaboratories.com,,,
+boehringer,Boehringer Ingelheim,company,DE,,,boehringer-ingelheim.com,,,
+elias,Elias Animal Health,company,US,,,eliasah.com,,,
+knoell,knoell,cro,DE,,,knoell.com,,,name inferred from the domain
+lbemc,Loomis Basin Equine Medical Center,private_practice,US,CA,,lbemc.com,loomis basin equine,,name from the study's funding text
+leah,LEAH Labs,company,US,,,leahlabs.com,,,
+novavive,NovaVive,company,CA,,,novavive.ca,,,name inferred from the domain
+okava,Okava Pharmaceuticals,company,US,,,okava.com|okavapharma.com,,,
+vra,Veterinary Referral Associates,private_practice,US,MD,,vravet.com,veterinary referral associates,,
+vsnt,Veterinary Specialists of North Texas,private_practice,US,TX,,vsnt.com,veterinary specialists of north texas,,

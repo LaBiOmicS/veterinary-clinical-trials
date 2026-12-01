@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "veterinary-clinical-trials": {
+      "command": "sh",
+      "args": ["-c", "cd \"${PLUGIN_ROOT:-.}\" && exec uv run --quiet --extra sciento vct-mcp"]
+    }
+  }
+}

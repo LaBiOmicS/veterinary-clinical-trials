@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.tmp
+
+# Registry snapshots (raw pages hold contact data)
+/data/

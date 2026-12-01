@@ -1,0 +1,58 @@
+variant,preferred
+dog,canine
+dogs,canine
+canines,canine
+canine patient,canine
+canine patients,canine
+cat,feline
+cats,feline
+horse,equine
+horses,equine
+tumour,tumor
+tumours,tumor
+tumors,tumor
+neoplasm,neoplasia
+neoplasms,neoplasia
+oa,osteoarthritis
+osa,osteosarcoma
+ckd,chronic kidney disease
+chronic renal disease,chronic kidney disease
+chronic renal failure,chronic kidney disease
+cbd,cannabidiol
+ivdd,intervertebral disc disease
+intervertebral disk disease,intervertebral disc disease
+tcc,transitional cell carcinoma
+urothelial carcinoma,transitional cell carcinoma
+hsa,hemangiosarcoma
+haemangiosarcoma,hemangiosarcoma
+mct,mast cell tumor
+mast cell tumour,mast cell tumor
+mastocytoma,mast cell tumor
+sts,soft tissue sarcoma
+canine atopic dermatitis,atopic dermatitis
+imha,immune-mediated hemolytic anemia
+immune mediated hemolytic anemia,immune-mediated hemolytic anemia
+itp,immune thrombocytopenia
+chf,congestive heart failure
+mmvd,myxomatous mitral valve disease
+dcm,dilated cardiomyopathy
+hcm,hypertrophic cardiomyopathy
+ccl,cranial cruciate ligament
+ccl rupture,cranial cruciate ligament rupture
+tplo,tibial plateau leveling osteotomy
+prp,platelet-rich plasma
+platelet rich plasma,platelet-rich plasma
+pemf,pulsed electromagnetic field
+srt,stereotactic radiation therapy
+sbrt,stereotactic radiation therapy
+stereotactic radiotherapy,stereotactic radiation therapy
+radiotherapy,radiation therapy
+chemo,chemotherapy
+ibd,inflammatory bowel disease
+fip,feline infectious peritonitis
+anaesthesia,anesthesia
+leukaemia,leukemia
+haematology,hematology
+oedema,edema
+seizure disorder,epilepsy
+cancer immunotherapy,immunotherapy
