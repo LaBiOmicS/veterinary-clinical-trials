@@ -30,7 +30,7 @@ def snap(tmp_path):
     sdir = tmp_path / "snapshots" / "2026-01-01"
     (sdir / "raw" / "pages").mkdir(parents=True)
     (sdir / "raw" / "cards.json").write_text(json.dumps([CARD]))
-    html = (FIX / "study_VCT16000283.html").read_text()
+    html = (FIX / "study_VCT16000283.html").read_text(encoding="utf-8")
     islands = parse.page_islands(html)  # unsanitized, as stored by older versions -> build must scrub it
     islands["d_sv_content"]["description"] += " Questions: call (515) 294-4900 or write to someone@iastate.edu."
     (sdir / "raw" / "pages" / "VCT16000283.json").write_text(json.dumps(
@@ -39,7 +39,7 @@ def snap(tmp_path):
 
 
 def test_snapshot_islands_drop_secrets():
-    isl = parse.snapshot_islands((FIX / "study_VCT16000283.html").read_text())
+    isl = parse.snapshot_islands((FIX / "study_VCT16000283.html").read_text(encoding="utf-8"))
     svv = isl["d_sv_values"]
     assert "csrfToken" not in svv and "mapsKey" not in svv
     assert not {"contactName", "contactEmail", "spPhoneConditional"} & set(svv)
@@ -49,7 +49,7 @@ def test_snapshot_islands_drop_secrets():
 
 
 def test_record_has_no_personal_data():
-    rec = parse.parse_study_page((FIX / "study_VCT16000283.html").read_text(), base_url="", url="")
+    rec = parse.parse_study_page((FIX / "study_VCT16000283.html").read_text(encoding="utf-8"), base_url="", url="")
     assert rec["contact"] == {"institutionDomain": "iastate.edu", "genericEmailDomain": False}
     assert "@" not in json.dumps(rec) and "294-4900" not in json.dumps(rec)
 
@@ -92,7 +92,7 @@ def test_build_is_deterministic(snap):
 
 
 def test_missing_page_marks_incomplete(snap):
-    cards = json.loads((snap / "raw" / "cards.json").read_text())
+    cards = json.loads((snap / "raw" / "cards.json").read_text(encoding="utf-8"))
     cards.append({**CARD, "id": 1, "vct_code": "VCT99999999"})
     (snap / "raw" / "cards.json").write_text(json.dumps(cards))
     man = snapshot.build_tables(snap)

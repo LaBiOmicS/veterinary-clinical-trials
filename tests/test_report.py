@@ -69,11 +69,11 @@ def test_report_full(tmp_path):
 
 
 def test_report_pdf(tmp_path):
-    pytest.importorskip("weasyprint")
+    """The PDF always comes out: WeasyPrint, or ReportLab where Pango is missing (Windows)."""
     out = _registry(tmp_path, n=30)                                 # small topic: networks omitted
     r = R.build(out, language="es", formats=["pdf"], root=tmp_path)
     pdf = (tmp_path / r["files"]["pdf"]).read_bytes()
-    assert pdf.startswith(b"%PDF") and len(pdf) > 10_000
+    assert pdf.startswith(b"%PDF") and len(pdf) > 10_000 and r["pdf_engine"] in {"weasyprint", "reportlab"}
 
 
 def test_report_empty_topic(tmp_path):

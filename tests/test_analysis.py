@@ -98,7 +98,7 @@ def test_analyze_end_to_end_and_deterministic(tmp_path):
 def test_analyze_refuses_changed_snapshot(tmp_path):
     out = _registry(tmp_path)
     m = tmp_path / "snapshots" / "2026-01-01" / "manifest.json"
-    man = json.loads(m.read_text())
+    man = json.loads(m.read_text(encoding="utf-8"))
     man["files"]["tables/studies.csv"]["sha256"] = "x"
     m.write_text(json.dumps(man))
     try:

@@ -54,7 +54,7 @@ def _second_snapshot(tmp_path):
     cats = _rows(new / "tables" / "categories.csv")
     cats.append({**cats[0], "vct_code": NEW_OSA})
     _save(new / "tables" / "categories.csv", cats)
-    man = json.loads((new / "manifest.json").read_text())
+    man = json.loads((new / "manifest.json").read_text(encoding="utf-8"))
     man["counts"]["studies"] = len(st)
     (new / "manifest.json").write_text(json.dumps(man))
     return new
@@ -90,7 +90,7 @@ def test_registry_diff_report(tmp_path):
 
 def test_topic_update_carries_screening(tmp_path):
     out = _registry(tmp_path)
-    old = json.loads((out / "selection.json").read_text())
+    old = json.loads((out / "selection.json").read_text(encoding="utf-8"))
     assert OSA_GONE in old["final"]["vct_codes"] and old["final"]["n"] == 20
     sheet = out / "revisao.csv"                                    # the agent excluded one study, a human another
     rows = sel._read_sheet(sheet)
@@ -101,7 +101,7 @@ def test_topic_update_carries_screening(tmp_path):
             r["decisao_manual"], r["observacao"] = "excluir", "teste humano"
     sel._write_sheet(sheet, rows)
     sel.apply_review(out)
-    assert json.loads((out / "selection.json").read_text())["final"]["n"] == 18
+    assert json.loads((out / "selection.json").read_text(encoding="utf-8"))["final"]["n"] == 18
     _second_snapshot(tmp_path)
     td = monitor.topic_update(out, root=tmp_path, formats=["html"], out=tmp_path / "sel2", language="en")
     assert td["carried"] == 2 and td["recheck"] == [OSA_TEXT]

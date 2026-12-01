@@ -10,12 +10,12 @@ FIX = Path(__file__).parent / "fixtures"
 
 @pytest.fixture(scope="module")
 def page():
-    return (FIX / "study_VCT16000283.html").read_text()
+    return (FIX / "study_VCT16000283.html").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
 def cards():
-    return json.loads((FIX / "search_sample.json").read_text())["studies"]
+    return json.loads((FIX / "search_sample.json").read_text(encoding="utf-8"))["studies"]
 
 
 def test_html_to_text_lists():

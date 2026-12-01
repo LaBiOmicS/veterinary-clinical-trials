@@ -98,7 +98,7 @@ def test_drift_detects_format_change(tmp_path):
         (base / sid / "manifest.json").write_text(json.dumps({
             "complete": True, "counts": {"studies": 100}, "field_coverage": {"diagnosis": cov},
             "vocabulary": {"species": labels}}))
-    man = json.loads((base / "2026-02-01" / "manifest.json").read_text())
+    man = json.loads((base / "2026-02-01" / "manifest.json").read_text(encoding="utf-8"))
     d = snapshot.drift_against_previous(base / "2026-02-01", man)
     assert d["previous"] == "2026-01-01"
     assert any("diagnosis" in w for w in d["warnings"]) and any("Avian" in w for w in d["warnings"])

@@ -208,7 +208,7 @@ def test_audit_sample_is_seeded():
 
 
 def test_unknown_labels_warn_instead_of_failing(root):
-    man = json.loads((root / "snapshots" / "2026-01-01" / "manifest.json").read_text())
+    man = json.loads((root / "snapshots" / "2026-01-01" / "manifest.json").read_text(encoding="utf-8"))
     man["vocabulary"] = {"species": ["Canine", "Feline", "Agricultural animal"], "status": ["COMPLETED"]}
     (root / "snapshots" / "2026-01-01" / "manifest.json").write_text(json.dumps(man))
     res = sel.select({"topic": "x", "terms": ["osteosarcoma"], "species": ["Dog"]}, root=root)
