@@ -54,7 +54,7 @@ if command -v claude &> /dev/null; then
     claude plugin validate "$PLUGIN_DIR"
     # O marketplace 'labiomics' é compartilhado: o marketplace.json de cada repositório LaBiOmicS
     # (academic-peer-review, congress-abstract-review, whoqol-toolkit, cep-umc-tutor, metodologia-cientifica,
-    # veterinary-clinical-trials) lista os plugins. Quando ele
+    # veterinary-clinical-trials, lattes-metrics) lista os plugins. Quando ele
     # aponta para outro caminho (outro repositório LaBiOmicS, ou um caminho antigo que faz o plugin deixar
     # de carregar com "cache-miss"), o registro é refeito neste diretório. Remover um marketplace desinstala
     # todos os plugins dele, então os outros plugins LaBiOmicS instalados são reinstalados em seguida.

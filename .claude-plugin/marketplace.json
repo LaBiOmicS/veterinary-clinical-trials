@@ -4,7 +4,7 @@
     "name": "LaBiOmicS / UMC",
     "email": "fabianomenegidio@umc.br"
   },
-  "description": "LaBiOmicS / UMC plugins for research: academic peer review, congress abstract evaluation, WHOQOL quality-of-life analysis, the CEP-UMC pre-submission tutor, the scientific methodology specialist and the AVMA Veterinary Clinical Trials Registry with scientometrics.",
+  "description": "LaBiOmicS / UMC plugins for research: academic peer review, congress abstract evaluation, WHOQOL quality-of-life analysis, the CEP-UMC pre-submission tutor, the scientific methodology specialist, the AVMA Veterinary Clinical Trials Registry with scientometrics, and Lattes Metrics for CNPq Lattes curricula and the CAPES evaluation.",
   "plugins": [
     {
       "name": "academic-peer-review",
@@ -50,6 +50,14 @@
       "name": "veterinary-clinical-trials",
       "source": "./",
       "description": "AVMA Veterinary Clinical Trials Registry: search, records, results and patient matching, plus scientometrics of a topic (screening, analyses, networks, thematic maps, reports in PT/EN/ES)."
+    },
+    {
+      "name": "lattes-metrics",
+      "source": {
+        "source": "github",
+        "repo": "LaBiOmicS/lattes-metrics-mcp"
+      },
+      "description": "Lattes Metrics: public CNPq Lattes curricula by ID (production, supervisions, projects, indicators, collaboration network), journal metrics (Qualis, SJR, OpenAlex), self-assessment and the CAPES evaluation: 2025-2028 evaluation forms computed from the Lattes, PPG evaluation with Sucupira faculty categories, and the full text of the CAPES area documents, APCN documents and norms of the current cycle."
     }
   ]
 }
